@@ -1,26 +1,59 @@
-// swift-tools-version:5.0
+// swift-tools-version: 6.4
 
 import PackageDescription
 
 let package = Package(
-    name: "LDSwiftEventSource",
+    name: "launchdarkly-swift-eventsource",
     platforms: [
-        .iOS("15.0"),
-        .macOS("12.0"),
-        .watchOS("9.0"),
-        .tvOS("15.0")
+        .macOS(.v27),
+        .iOS(.v27),
+        .tvOS(.v27),
+        .watchOS(.v27),
+        .visionOS(.v27),
     ],
     products: [
-        .library(name: "LDSwiftEventSource", targets: ["LDSwiftEventSource"]),
+        .library(name: "LDSwiftEventSource", targets: ["LDSwiftEventSource"])
     ],
-    dependencies: [],
+    dependencies: [
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/throttle", branch: "main"),
+        .package(url: "https://github.com/rule-codes/whatwg-html", branch: "main"),
+    ],
     targets: [
         .target(
             name: "LDSwiftEventSource",
-            path: "Source"),
+            dependencies: [
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Throttle", package: "throttle"),
+                .product(name: "WHATWG HTML", package: "whatwg-html"),
+                .product(name: "WHATWG HTML Server Sent Events", package: "whatwg-html"),
+            ]
+        ),
         .testTarget(
             name: "LDSwiftEventSourceTests",
-            dependencies: ["LDSwiftEventSource"],
-            path: "Tests"),
+            dependencies: [.target(name: "LDSwiftEventSource")],
+            path: "Tests",
+            exclude: ["LDSwiftEventSource Fork Tests", "Same Input"],
+            swiftSettings: [.swiftLanguageMode(.v5)]
+        ),
+        .testTarget(
+            name: "LDSwiftEventSource Fork Tests",
+            dependencies: [.target(name: "LDSwiftEventSource")]
+        ),
     ],
-    swiftLanguageVersions: [.v5])
+    swiftLanguageModes: [.v6]
+)
+
+for target in package.targets where ![.system, .binary, .plugin, .macro, .test].contains(target.type) {
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .strictMemorySafety(),
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableExperimentalFeature("Lifetimes"),
+            .treatAllWarnings(as: .error),
+        ]
+}

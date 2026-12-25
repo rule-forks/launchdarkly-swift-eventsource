@@ -1,65 +1,54 @@
-# LDSwiftEventSource
+# launchdarkly-swift-eventsource
 
-[![Run CI](https://github.com/launchdarkly/swift-eventsource/actions/workflows/ci.yml/badge.svg)](https://github.com/launchdarkly/swift-eventsource/actions/workflows/ci.yml)
-[![CocoaPods](https://img.shields.io/cocoapods/v/LDSwiftEventSource.svg)](https://cocoapods.org/pods/LDSwiftEventSource)
-[![Carthage compatible](https://img.shields.io/badge/Carthage-compatible-4BC51D.svg?style=flat)](https://github.com/Carthage/Carthage)
-[![SwiftPM compatible](https://img.shields.io/badge/SwiftPM-compatible-4BC51D.svg?style=flat)](https://swift.org/package-manager/)
-[![Platform](https://img.shields.io/cocoapods/p/LDSwiftEventSource.svg?style=flat)](https://cocoapods.org/pods/LDSwiftEventSource)
+Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
 
-LDSwiftEventSource is a cross platform implementation of the [EventSource specification](https://html.spec.whatwg.org/multipage/server-sent-events.html) written in Swift. It was developed for use in the [LaunchDarkly iOS SDK](https://github.com/launchdarkly/ios-client-sdk). Generated API docs are available on [GitHub Pages](https://launchdarkly.github.io/swift-eventsource/).
+A fork of `launchdarkly/swift-eventsource`. Not affiliated with `launchdarkly`.
 
-## Requirements
-- iOS 15.0+ / watchOS 9.0+ / tvOS 15.0+ / macOS 12.0+
-- Swift 5.1+
+The API of [swift-eventsource](https://github.com/launchdarkly/swift-eventsource) 3.4.0, a client for server-sent events, over rule.codes' reader of event streams.
 
-## Installation
+Code that is written against swift-eventsource builds against this package when its manifest changes the lines below. The module is still `LDSwiftEventSource`.
 
-### CocoaPods
+| swift-eventsource's part | What gives it here |
+|---|---|
+| Reading the stream: lines, fields, events, comments, the last event ID and the retry time | [whatwg-html](https://github.com/rule-codes/whatwg-html), the event stream of the HTML standard |
+| How far the pause before a new connection grows | [throttle](https://github.com/rule-codes/throttle) |
+| `EventSource`, its `Config` and `EventHandler`, and what happens after an error | LaunchDarkly's design: it connects through `URLSession`, with the `URLSessionConfiguration` of the `Config`, proxies, TLS and caching included |
 
-To use the [CocoaPods](https://cocoapods.org) dependency manager to integrate LDSwiftEventSource into your Xcode project, specify it in your `Podfile`:
-
-```ruby
-pod 'LDSwiftEventSource', '~> 3.4'
-```
-
-### Carthage
-
-To use the [Carthage](https://github.com/Carthage/Carthage) dependency manager to integrate LDSwiftEventSource into your Xcode project, specify it in your `Cartfile`:
-
-```ogdl
-github "LaunchDarkly/swift-eventsource" ~> 3.4
-```
-
-### Swift Package Manager
-
-The [Swift Package Manager](https://swift.org/package-manager/) is a dependency manager integrated into the `swift` compiler and Xcode. Note that the LDSwiftEventSource Swift package provides both a `LDSwiftEventSource` product, which is explicitly dynamic, and a `LDSwiftEventSourceStatic` product which is explicitly static.
-
-To integrate LDSwiftEventSource into an Xcode project, go to the project editor, and select `Swift Packages`. From here hit the `+` button and follow the prompts using  `https://github.com/LaunchDarkly/swift-eventsource.git` as the URL.
-
-To include LDSwiftEventSource in a Swift package, simply add it to the dependencies section of your `Package.swift` file. And add the desired product as a dependency for your targets.
-
-<!-- x-release-please-start-version -->
 ```swift
-dependencies: [
-    .package(url: "https://github.com/LaunchDarkly/swift-eventsource.git", .upToNextMajor(from: "3.4.0"))
-]
+// The original
+.package(url: "https://github.com/launchdarkly/swift-eventsource.git", from: "3.4.0")
+.product(name: "LDSwiftEventSource", package: "swift-eventsource")
+
+// This fork
+.package(url: "https://github.com/rule-forks/launchdarkly-swift-eventsource", branch: "main")
+.product(name: "LDSwiftEventSource", package: "launchdarkly-swift-eventsource")
 ```
-<!-- x-release-please-end -->
 
-## Contributing
+On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
 
-We encourage pull requests and other contributions from the community. Check out our [contributing guidelines](https://github.com/LaunchDarkly/swift-eventsource/blob/main/CONTRIBUTING.md) for instructions on how to contribute to this SDK.
+```swift
+platforms: [.iOS("27.0"), .macOS("27.0")]
+```
 
-## About LaunchDarkly
+SwiftPM names a package by the last part of its URL, so the `package:` name changes. A target that takes the product by the name `"LDSwiftEventSource"` alone changes to `.product(…)` as above.
 
-* LaunchDarkly is a continuous delivery platform that provides feature flags as a service and allows developers to iterate quickly and safely. We allow you to easily flag your features and manage them from the LaunchDarkly dashboard.  With LaunchDarkly, you can:
-    * Roll out a new feature to a subset of your users (like a group of users who opt-in to a beta tester group), gathering feedback and bug reports from real-world use cases.
-    * Gradually roll out a feature to an increasing percentage of users, and track the effect that the feature has on key metrics (for instance, how likely is a user to complete a purchase if they have feature A versus feature B?).
-    * Turn off a feature that you realize is causing performance problems in production, without needing to re-deploy, or even restart the application with a changed configuration file.
-    * Grant access to certain features based on user attributes, like payment plan (eg: users on the ‘gold’ plan get access to more features than users in the ‘silver’ plan). Disable parts of your application to facilitate maintenance, without taking everything offline.
-* LaunchDarkly provides feature flag SDKs for a wide variety of languages and technologies. Check out [our documentation](https://docs.launchdarkly.com/sdk) for a complete list.
-* Explore LaunchDarkly
-    * [launchdarkly.com](https://www.launchdarkly.com/ "LaunchDarkly Main Website") for more information
-    * [docs.launchdarkly.com](https://docs.launchdarkly.com/  "LaunchDarkly Documentation") for our documentation and SDK reference guides
-    * [apidocs.launchdarkly.com](https://apidocs.launchdarkly.com/  "LaunchDarkly API Documentation") for our API documentation
-    * [blog.launchdarkly.com](https://blog.launchdarkly.com/  "LaunchDarkly Blog Documentation") for the latest product updates
+Where another dependency still takes the original, a SwiftPM mirror cannot put this fork in its place until rule.codes' packages have version tags.
+
+Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27. It is a Swift package only: the original's CocoaPods and Xcode project files are not here. No rule.codes package depends on this one.
+
+As with the original, any status from 200 to 299 except 204 opens the connection, its content type is not looked at, and after every other status the client tries again unless `connectionErrorHandler` says otherwise. The standard would stop.
+
+## What differs from swift-eventsource 3.4.0
+
+- compile `Tests/UTF8LineParserTests.swift`: its 15 tests are of `UTF8LineParser`, a type inside the original's module. The reader in whatwg-html splits the lines here, so that type is gone; the tests are of internals, not of the API.
+
+`rule codes fork input` gives both packages the same connections, made from a seed by `Tests/Same Input`, and finds these two differences in what a stream says. In both this fork follows the [HTML standard](https://html.spec.whatwg.org/multipage/server-sent-events.html):
+
+- input `a byte-order mark at the start`: it is no part of the stream here, as the standard says. The original takes it into the first field's name, and so loses that field.
+- input `a character joined to the one before it`: a line is split here at its first colon, and one space after it is dropped, also where a combining mark or a variation selector follows. The original compares whole characters, so there it finds no colon, or keeps the space.
+
+A `retry` time of more than 9,223,372,036,854,775,807 milliseconds is taken here, and `maxReconnectTime` bounds it; the original ignores it.
+
+## License
+
+This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, tests and code of swift-eventsource are Catamorphic, Co.'s, under the Apache License 2.0: the notice is in `NOTICE`, the licence in `LICENSE-APACHE`. Each file that comes from the original says that it was changed.
