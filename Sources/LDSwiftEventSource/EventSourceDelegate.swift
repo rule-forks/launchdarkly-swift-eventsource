@@ -7,6 +7,10 @@ import Foundation
     import FoundationNetworking
 #endif
 
+#if canImport(os)
+    import os
+#endif
+
 // SAFETY: every variable is read and written on `queue` alone, which the session's callbacks run on too.
 final class EventSourceDelegate: NSObject, @unchecked Sendable {
     private let queue = DispatchQueue(label: "ESDelegateQueue")
@@ -129,7 +133,10 @@ extension EventSourceDelegate: URLSessionDataDelegate {
         }
         state = .closed
         let delay = timer.reconnectDelay(baseDelay: retry)
-        log(.info, "Waiting %@ seconds before reconnecting...", String(format: "%.3f", delay))
+        #if canImport(os)
+            // SAFETY: the format reads one floating-point number, and `delay` is the one it is given.
+            unsafe log(.info, "Waiting %@ seconds before reconnecting...", String(format: "%.3f", delay))
+        #endif
         queue.asyncAfter(deadline: .now() + delay) { [weak self] in
             self?.connect()
         }
