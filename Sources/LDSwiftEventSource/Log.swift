@@ -38,6 +38,11 @@
             case info
         }
 
-        func callAsFunction(_ level: Level, _ message: StaticString, _ arguments: String...) {}
+        func callAsFunction(
+            _ level: Level,
+            _ message: StaticString,
+            _ first: @autoclosure () -> String = "",
+            _ second: @autoclosure () -> String = ""
+        ) {}
     }
 #endif
